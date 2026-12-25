@@ -84,7 +84,7 @@
     for (const code of langCodes) {
       const item = document.createElement('li');
       const link = document.createElement('a');
-      link.href = `/${code}/${location.pathname.split('/').filter(Boolean).includes('contact') ? 'contact/' : location.pathname.split('/').filter(Boolean).includes('quote') ? 'quote/' : ''}`;
+      link.href = `/${code}/${['contact','quote','privacy','terms'].find(seg => location.pathname.split('/').filter(Boolean).includes(seg)) ? ['contact','quote','privacy','terms'].find(seg => location.pathname.split('/').filter(Boolean).includes(seg)) + '/' : ''}`;
       link.textContent = langNames[code];
       if (code === lang) link.setAttribute('aria-current','true');
       link.addEventListener('click', () => { try { localStorage.setItem('codak-language',code); } catch {} });
@@ -192,4 +192,19 @@
       };
       if ('requestIdleCallback' in window) window.requestIdleCallback(startVideo, { timeout: 1500 }); else window.setTimeout(startVideo, 800);
     }
-  }})();
+  }
+  // Footer links to the legal pages, added once for every locale.
+  const footerNav = document.querySelector('.footer-nav');
+  if (footerNav && !footerNav.querySelector('a[href*="/privacy/"]')) {
+    const locale = (document.documentElement.lang || 'en');
+    const labels = {ar:['سياسة الخصوصية','شروط الخدمة'],en:['Privacy Policy','Terms of Service'],fr:['Politique de confidentialité','Conditions d’utilisation'],es:['Política de privacidad','Términos del servicio'],de:['Datenschutzerklärung','Nutzungsbedingungen']};
+    const pair = labels[locale] || labels.en;
+    const quoteLink = footerNav.querySelector('a[href*="/quote/"]');
+    [['privacy',pair[0]],['terms',pair[1]]].forEach(([slug,text]) => {
+      const a = document.createElement('a');
+      a.href = `/${locale}/${slug}/`;
+      a.textContent = text;
+      if (quoteLink) footerNav.insertBefore(a, quoteLink); else footerNav.append(a);
+    });
+  }
+})();
