@@ -293,3 +293,11 @@ html[lang="ar"] .legal-page .legal-card li {
     font-size: 15px;
   }
 }
+
+/* Keep Latin emails and URLs as isolated runs, so an Arabic sentence's
+   punctuation stays on the correct side of them. */
+html[lang="ar"] .legal-page .legal-card a[href^="mailto:"],
+html[lang="ar"] .legal-page .legal-card a[href^="http"] {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
