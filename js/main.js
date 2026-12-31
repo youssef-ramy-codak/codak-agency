@@ -71,7 +71,7 @@
   // Language menu mirrors the original URL-based language switch.
   const langButton = document.querySelector('.lang-button');
   const langSelect = document.querySelector('.lang-select');
-    const langSegment = ['contact','quote','privacy','terms'].find(seg => location.pathname.split('/').filter(Boolean).includes(seg));
+  const langSegment = ['contact','quote','privacy','terms'].find(seg => location.pathname.split('/').filter(Boolean).includes(seg));
   const buildLanguageMenu = () => {
     const menu = document.createElement('ul');
     menu.className = 'lang-menu';
@@ -102,7 +102,7 @@
     const menu = langSelect?.querySelector('.lang-menu');
     setLanguageMenu(Boolean(menu && menu.hidden));
   });
-document.addEventListener('pointerdown', event => { if (langSelect && !langSelect.contains(event.target)) closeLanguageMenu(); });
+  document.addEventListener('pointerdown', event => { if (langSelect && !langSelect.contains(event.target)) closeLanguageMenu(); });
 
   // Accessible drawer behavior for mobile navigation.
   const menuButton = document.querySelector('.mobile-menu');
