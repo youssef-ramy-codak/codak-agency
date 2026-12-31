@@ -71,29 +71,38 @@
   // Language menu mirrors the original URL-based language switch.
   const langButton = document.querySelector('.lang-button');
   const langSelect = document.querySelector('.lang-select');
-  const closeLanguageMenu = () => {
-    const menu = langSelect?.querySelector('.lang-menu');
-    menu?.remove();
-    langButton?.setAttribute('aria-expanded','false');
-  };
-  langButton?.addEventListener('click', () => {
-    if (langSelect?.querySelector('.lang-menu')) return closeLanguageMenu();
+    const langSegment = ['contact','quote','privacy','terms'].find(seg => location.pathname.split('/').filter(Boolean).includes(seg));
+  const buildLanguageMenu = () => {
     const menu = document.createElement('ul');
     menu.className = 'lang-menu';
-    menu.setAttribute('aria-label', langButton.title || 'Language');
+    menu.setAttribute('aria-label', langButton?.title || 'Language');
     for (const code of langCodes) {
       const item = document.createElement('li');
       const link = document.createElement('a');
-      link.href = `/${code}/${['contact','quote','privacy','terms'].find(seg => location.pathname.split('/').filter(Boolean).includes(seg)) ? ['contact','quote','privacy','terms'].find(seg => location.pathname.split('/').filter(Boolean).includes(seg)) + '/' : ''}`;
+      link.href = `/${code}/${langSegment ? langSegment + '/' : ''}`;
+      link.setAttribute('hreflang', code);
       link.textContent = langNames[code];
       if (code === lang) link.setAttribute('aria-current','true');
       link.addEventListener('click', () => { try { localStorage.setItem('codak-language',code); } catch {} });
       item.append(link); menu.append(item);
     }
-    langSelect?.append(menu);
-    langButton.setAttribute('aria-expanded','true');
+    return menu;
+  };
+  const setLanguageMenu = open => {
+    if (!langSelect) return;
+    let menu = langSelect.querySelector('.lang-menu');
+    if (!menu) { menu = buildLanguageMenu(); langSelect.append(menu); }
+    menu.hidden = !open;
+    langButton?.setAttribute('aria-expanded', open ? 'true' : 'false');
+  };
+  const closeLanguageMenu = () => setLanguageMenu(false);
+  // Keep the language links in the page so crawlers can follow them between languages.
+  setLanguageMenu(false);
+  langButton?.addEventListener('click', () => {
+    const menu = langSelect?.querySelector('.lang-menu');
+    setLanguageMenu(Boolean(menu && menu.hidden));
   });
-  document.addEventListener('pointerdown', event => { if (langSelect && !langSelect.contains(event.target)) closeLanguageMenu(); });
+document.addEventListener('pointerdown', event => { if (langSelect && !langSelect.contains(event.target)) closeLanguageMenu(); });
 
   // Accessible drawer behavior for mobile navigation.
   const menuButton = document.querySelector('.mobile-menu');
